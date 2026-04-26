@@ -1,4 +1,4 @@
-build/
+../build/
 *.ipr
 run/
 *.iws
@@ -17,9 +17,4 @@ classes/
 .vscode
 .settings
 *.launch
-/forge/mods/
-mods/
-
-logs/
-.architectury-transformer/
-
+/unique_lines.txt
