@@ -44,6 +44,11 @@ allprojects {
         options.release = 17
     }
 
+    //else buildAndPublishAll can wipe jars before they get uploaded
+    tasks.configureEach {
+        if (name != 'clean') mustRunAfter ':clean', ':common:clean', ':fabric:clean', ':forge:clean'
+    }
+
     java {
         withSourcesJar()
 
