@@ -109,6 +109,7 @@ public class MLRenderTypes extends RenderType {
         @Override
         public void end(Tesselator tesselator) {
             tesselator.end();
+            RenderSystem.defaultBlendFunc();
         }
 
         public String toString() {
