@@ -77,6 +77,8 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -171,6 +173,19 @@ public class Utils {
                 .set(DataComponents.ITEM_NAME, Component.translatable(i.getDescriptionId()))
                 .build();
         return new ItemStack(Holder.direct(i, components));
+    }
+
+    /**
+     * redoes the player block ray on the server, since pick block there only gets the pos.
+     * null if it lands on another block than pos
+     */
+    @Nullable
+    public static BlockHitResult pickHitResult(Player player, BlockPos pos) {
+        if (player.pick(player.blockInteractionRange(), 1, false) instanceof BlockHitResult hit
+                && hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos)) {
+            return hit;
+        }
+        return null;
     }
 
     public static ItemStack saveTileToItem(BlockEntity tile) {

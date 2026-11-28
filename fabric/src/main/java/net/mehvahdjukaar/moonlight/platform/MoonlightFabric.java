@@ -4,11 +4,13 @@ import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.player.PlayerPickItemEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.mehvahdjukaar.moonlight.api.block.IFlammable;
+import net.mehvahdjukaar.moonlight.api.block.IPlayerPickBlock;
 import net.mehvahdjukaar.moonlight.api.misc.SidedInstance;
 import net.mehvahdjukaar.moonlight.api.misc.fake_level.FakeLevelManager;
 import net.mehvahdjukaar.moonlight.api.platform.configs.platform.FabricConfigHolder;
@@ -79,6 +81,8 @@ public class MoonlightFabric implements ModInitializer, DedicatedServerModInitia
         // fabric hands us "alive", which is true when they did not die
         ServerPlayerEvents.COPY_FROM.register((oldPlayer, newPlayer, alive) ->
                 Moonlight.onPlayerCloned(oldPlayer, newPlayer, !alive));
+        PlayerPickItemEvents.BLOCK.register((player, pos, state, includeData) ->
+                state.getBlock() instanceof IPlayerPickBlock b ? b.getCloneItemStack(player.level(), pos, state, includeData, player) : null);
 
         DataMapBridge.init();
         BlockTypeSwapIngredientImpl.register();
