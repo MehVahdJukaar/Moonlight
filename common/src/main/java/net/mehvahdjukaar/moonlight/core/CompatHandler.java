@@ -20,17 +20,7 @@ public class CompatHandler {
     public static final boolean FROZENLIB = PlatHelper.isModLoaded("frozenlib");
     public static final boolean WILDER_WILD = PlatHelper.isModLoaded("wilderwild");
     public static final boolean BREEZY = PlatHelper.isModLoaded("breezy");
-    //the companion lib is a separate jar so we cant just check for the mod id
-    public static final boolean SABLE = classExists("dev.ryanhcode.sable.companion.SableCompanion");
-
-    private static boolean classExists(String className) {
-        try {
-            Class.forName(className);
-            return true;
-        } catch (ClassNotFoundException e) {
-            return false;
-        }
-    }
+    public static final boolean SABLE = PlatHelper.isModLoaded("sable");
 
     private static int compareVersions(String version1, String version2) {
         if (version2.contains("-")) {

@@ -21,7 +21,8 @@ dependencies {
     modCompileOnly("curse.maven:map-atlases-436298:8981423") // v7.0.1
     modCompileOnly("curse.maven:modernfix-790626:4599353")
     modCompileOnly("curse.maven:quark-243121:7640331")
-    modCompileOnly("dev.ryanhcode.sable-companion:sable-companion-fabric-1.21.1:${sable_companion_version}")
+    modImplementation("dev.ryanhcode.sable-companion:sable-companion-fabric-1.21.1:[${sable_companion_version},)")
+    include("dev.ryanhcode.sable-companion:sable-companion-fabric-1.21.1:[${sable_companion_version},)")
 
     modCompileOnly("me.shedaniel.cloth:cloth-config-fabric:${cloth_version}")
     modCompileOnly("curse.maven:yacl-667299:5424169")
