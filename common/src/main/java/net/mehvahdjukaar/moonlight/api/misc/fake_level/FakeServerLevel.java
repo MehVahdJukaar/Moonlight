@@ -1,5 +1,6 @@
 package net.mehvahdjukaar.moonlight.api.misc.fake_level;
 
+import net.mehvahdjukaar.candlelight.api.VirtualOverride;
 import com.mojang.datafixers.DataFixer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -244,6 +245,23 @@ public class FakeServerLevel extends ServerLevel {
 
         @Override
         public void setGameTime(long time) {
+        }
+
+        @VirtualOverride("neoforge")
+        public float getDayTimeFraction() {
+            return 0;
+        }
+
+        @VirtualOverride("neoforge")
+        public void setDayTimeFraction(float dayTimeFraction) {
+        }
+
+        @VirtualOverride("neoforge")
+        public float getDayTimePerTick() {
+            return -1;
+        }
+        @VirtualOverride("neoforge")
+        public void setDayTimePerTick(float dayTimePerTick) {
         }
 
         @Override

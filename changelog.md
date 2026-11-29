@@ -1,4 +1,2 @@
-- improved block registration api
-- added new helper to render a block
-- added weathering copper block set registration helpers
-- added PlatHelper.getUnwaxed
+- more api for fluid
+- fixes from 1.21.1
