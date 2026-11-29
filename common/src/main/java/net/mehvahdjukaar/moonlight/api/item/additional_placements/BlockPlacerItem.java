@@ -1,14 +1,11 @@
 package net.mehvahdjukaar.moonlight.api.item.additional_placements;
 
-import net.mehvahdjukaar.candlelight.api.VirtualOverride;
 import net.mehvahdjukaar.moonlight.api.MoonlightRegistry;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
@@ -25,7 +22,6 @@ public final class BlockPlacerItem extends BlockItem {
         return MoonlightRegistry.BLOCK_PLACER.get();
     }
 
-    private FoodProperties mimicFood;
     private Block mimicBlock;
     private SoundType overrideSound;
 
@@ -47,10 +43,8 @@ public final class BlockPlacerItem extends BlockItem {
     }
 
     public InteractionResult mimicUseOn(UseOnContext pContext, Block toPlace, FoodProperties foodProperties) {
-        this.mimicFood = foodProperties;
         this.mimicBlock = toPlace;
         var r = super.useOn(pContext);
-        this.mimicFood = null;
         this.mimicBlock = null;
         return r;
     }
@@ -68,12 +62,6 @@ public final class BlockPlacerItem extends BlockItem {
     public Block getBlock() {
         if (this.mimicBlock != null) return mimicBlock;
         return super.getBlock();
-    }
-
-    @Nullable
-    @VirtualOverride("neoforge")
-    public FoodProperties getFoodProperties(ItemStack stack, @Nullable LivingEntity entity) {
-        return mimicFood;
     }
 
     @Override

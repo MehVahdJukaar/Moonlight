@@ -18,6 +18,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -43,6 +44,7 @@ import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -271,7 +273,15 @@ public class ClientHelperImpl {
         Moonlight.assertInitPhase();
 
         Consumer<RegisterFluidModelsEvent> eventConsumer = event -> {
-            eventListener.accept(event::register);
+            eventListener.accept((model, renderer, fluids) -> {
+                if (renderer != null) {
+                    model = new FluidModel.Unbaked(model.stillMaterial(), model.flowingMaterial(),
+                            model.overlayMaterial(), model.fluidTintSource(), renderer::render);
+                }
+                for (Fluid f : fluids) {
+                    event.register(model, f);
+                }
+            });
         };
         getCurrentBus().addListener(eventConsumer);
     }

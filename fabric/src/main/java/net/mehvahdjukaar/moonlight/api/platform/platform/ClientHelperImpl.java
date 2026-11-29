@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.SimpleUnbakedExtraModel;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandler;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.*;
 import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
@@ -38,6 +39,7 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
@@ -68,6 +70,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluid;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
@@ -255,8 +259,25 @@ public class ClientHelperImpl {
         Moonlight.assertInitPhase();
 
         MoonlightFabricClient.addClientTask(() -> {
-            eventListener.accept((model, still, flowing) -> FluidRenderingRegistry.register(still, flowing, model));
+            eventListener.accept((model, renderer, fluids) -> {
+                for (Fluid f : fluids) {
+                    if (renderer == null) FluidRenderingRegistry.register(f, model);
+                    else FluidRenderingRegistry.register(f, model, wrapFluidRenderer(renderer));
+                }
+            });
         });
+    }
+
+    private static FluidRenderHandler wrapFluidRenderer(ClientHelper.CustomFluidRenderer renderer) {
+        return new FluidRenderHandler() {
+            @Override
+            public void renderFluid(FluidRenderer fluidRenderer, BlockPos pos, BlockAndTintGetter level,
+                                    FluidRenderer.Output output, BlockState blockState, FluidState fluidState) {
+                if (!renderer.render(fluidRenderer, fluidState, level, pos, output, blockState)) {
+                    FluidRenderHandler.super.renderFluid(fluidRenderer, pos, level, output, blockState, fluidState);
+                }
+            }
+        };
     }
 
     public static void addBlockModelRegistration(Consumer<ClientHelper.BlockModelEvent> eventListener) {

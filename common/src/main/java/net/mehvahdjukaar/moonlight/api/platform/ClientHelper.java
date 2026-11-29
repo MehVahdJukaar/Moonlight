@@ -33,6 +33,7 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -78,6 +79,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -333,7 +335,18 @@ public class ClientHelper {
 
     @FunctionalInterface
     public interface FluidModelEvent {
-        void register(FluidModel.Unbaked model, Fluid still, Fluid flowing);
+        void register(FluidModel.Unbaked model, @Nullable CustomFluidRenderer renderer, Fluid... fluids);
+
+        default void register(FluidModel.Unbaked model, Fluid... fluids) {
+            register(model, null, fluids);
+        }
+    }
+
+    @FunctionalInterface
+    public interface CustomFluidRenderer {
+        ///return true to skip the default fluid rendering
+        boolean render(FluidRenderer fluidRenderer, FluidState fluidState, BlockAndTintGetter level, BlockPos pos,
+                       FluidRenderer.Output output, BlockState blockState);
     }
 
     @PlatformImpl
