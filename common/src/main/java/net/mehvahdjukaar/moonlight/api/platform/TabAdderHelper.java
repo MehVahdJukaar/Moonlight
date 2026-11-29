@@ -10,7 +10,10 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.WeatheringCopperItems;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.WeatheringCopperBlocks;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -102,6 +105,25 @@ public class TabAdderHelper {
 
     public void after(Predicate<ItemStack> target, ResourceKey<CreativeModeTab> tab, String feature, Supplier<?>... items) {
         if (isFeatureEnabled.test(feature)) unwrap(items, stacks -> event.addAfter(tab, target, stacks));
+    }
+
+    /**
+     * Add copper items like vanila does, grouping by oxidation
+     */
+    public void afterCopper(WeatheringCopperItems target, ResourceKey<CreativeModeTab> tab, String feature, WeatheringCopperItems items){
+        List<Item> targets = new ArrayList<>();
+        target.forEach(targets::add);
+        List<Item> stages = new ArrayList<>();
+        items.forEach(stages::add);
+
+        for (int i = 0; i < targets.size(); i++) {
+            Item s = stages.get(i);
+            after(targets.get(i), tab, feature, () -> s);
+        }
+    }
+
+    public void afterCopper(WeatheringCopperItems target, ResourceKey<CreativeModeTab> tab, String feature, WeatheringCopperBlocks blocks) {
+        afterCopper(target, tab, feature, WeatheringCopperItems.create(blocks, Block::asItem));
     }
 
     public void add(ResourceKey<CreativeModeTab> tab, String feature, Supplier<?>... items) {
