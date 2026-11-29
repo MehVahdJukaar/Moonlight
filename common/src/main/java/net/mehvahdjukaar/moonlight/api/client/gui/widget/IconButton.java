@@ -1,6 +1,7 @@
 package net.mehvahdjukaar.moonlight.api.client.gui.widget;
 
 import net.mehvahdjukaar.moonlight.api.client.gui.misc.ConfigGuiColors;
+import net.minecraft.util.ARGB;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -64,13 +65,13 @@ public class IconButton extends Button {
             }
         } else {
             if (this.isHoveredOrFocused()) {
-                graphics.fill(this.getX(), this.getY(), this.getX() + this.getWidth(), this.getY() + this.getHeight(), ConfigGuiColors.HOVER_HIGHLIGHT);
+                graphics.fill(this.getX(), this.getY(), this.getX() + this.getWidth(), this.getY() + this.getHeight(), ARGB.multiplyAlpha(ConfigGuiColors.HOVER_HIGHLIGHT, this.alpha));
             }
             iconX = this.getX() + (this.getWidth() - this.spriteWidth) / 2;
         }
         boolean useOffSprite = !this.active && this.offSprite != null;
         int tint = this.active || useOffSprite ? CommonColors.WHITE : CommonColors.GRAY;
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, useOffSprite ? this.offSprite : this.sprite,
-                iconX, iconY, this.spriteWidth, this.spriteHeight, tint);
+                iconX, iconY, this.spriteWidth, this.spriteHeight, ARGB.multiplyAlpha(tint, this.alpha));
     }
 }

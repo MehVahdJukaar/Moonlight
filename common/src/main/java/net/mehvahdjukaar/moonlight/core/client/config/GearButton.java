@@ -2,6 +2,7 @@ package net.mehvahdjukaar.moonlight.core.client.config;
 
 import net.mehvahdjukaar.moonlight.api.client.gui.MoonlightIcons;
 import net.mehvahdjukaar.moonlight.api.client.gui.FrameClock;
+import net.minecraft.util.ARGB;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -43,7 +44,7 @@ public class GearButton extends Button {
         int spriteSize = 16;
         pose.translate(-spriteSize / 2f, -spriteSize / 2f);
         int tint = this.active ? CommonColors.WHITE : CommonColors.GRAY;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, MoonlightIcons.CONFIG, 0, 0, spriteSize, spriteSize, tint);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, MoonlightIcons.CONFIG, 0, 0, spriteSize, spriteSize, ARGB.multiplyAlpha(tint, this.alpha));
         pose.popMatrix();
     }
 }

@@ -1,5 +1,6 @@
 package net.mehvahdjukaar.moonlight.api.client.gui.widget;
 
+import net.minecraft.util.ARGB;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarratedElementType;
@@ -68,7 +69,7 @@ public class BooleanToggleWidget extends AbstractButton {
             iconRenderer.render(graphics, x, cy - ITEM_SIZE / 2, ITEM_SIZE, isHovered(), active);
             x += ITEM_SIZE + ITEM_GAP;
         }
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, value ? onIcon : offIcon, x, cy - ICON_SIZE / 2, ICON_SIZE, ICON_SIZE);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, value ? onIcon : offIcon, x, cy - ICON_SIZE / 2, ICON_SIZE, ICON_SIZE, this.alpha);
     }
 
     @Override
