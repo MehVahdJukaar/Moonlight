@@ -8,6 +8,7 @@ import com.google.gson.JsonParseException;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.registry.FuelRegistry;
 import net.fabricmc.fabric.api.registry.OxidizableBlocksRegistry;
 import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
@@ -74,6 +75,10 @@ public abstract class DataMapBridge<T, O> extends SimplePreparableReloadListener
                 return instance;
             }, reloadID);
         }
+        //tags arent bound yet when reload listeners apply
+        CommonLifecycleEvents.TAGS_LOADED.register((ra, client) -> {
+            if (!client) SERVER_INSTANCES.values().forEach(DataMapBridge::applyData);
+        });
     }
 
     @ApiStatus.Internal
@@ -146,7 +151,6 @@ public abstract class DataMapBridge<T, O> extends SimplePreparableReloadListener
                 this.map.putAll(parsed);
             }
         }
-        applyData();
     }
 
     public final void applyData() {
