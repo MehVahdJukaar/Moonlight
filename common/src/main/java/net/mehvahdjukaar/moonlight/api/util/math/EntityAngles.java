@@ -68,8 +68,16 @@ public record EntityAngles(float pitch, float yaw) {
 
         // Standard JOML right-handed convention: +Y up
         // Yaw = rotation around Y, counterclockwise looking from above
-        float yawRad = (float) -Mth.atan2(forward.x, forward.z);
-        float pitchRad = (float) -Mth.atan2(forward.y, Mth.sqrt(forward.x * forward.x + forward.z * forward.z));
+        float horizontal = Mth.sqrt(forward.x * forward.x + forward.z * forward.z);
+        float yawRad;
+        if (horizontal < 0.0001f) {
+            //gimball
+            Vector3f right = q.transform(new Vector3f(1, 0, 0));
+            yawRad = (float) Mth.atan2(right.z, right.x);
+        } else {
+            yawRad = (float) -Mth.atan2(forward.x, forward.z);
+        }
+        float pitchRad = (float) -Mth.atan2(forward.y, horizontal);
 
         return fromRadians(pitchRad, yawRad);
     }
