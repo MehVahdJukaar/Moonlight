@@ -24,6 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 public final class AnimatedGuiItem {
 
@@ -85,14 +86,18 @@ public final class AnimatedGuiItem {
                     mc.level, mc.player, 0);
             boolean blockModel = itemState.usesBlockLight();
 
-            Matrix4f local = new Matrix4f().translate(0.5f, 0.5f, 0.5f);
-            state.transform().apply(local, blockModel);
-            local.translate(-0.5f, -0.5f, -0.5f);
+            Matrix4f anim = new Matrix4f();
+            state.transform().apply(anim, blockModel);
+            //neo baked normals dont get normalized, any scale in here makes flat items dark. keep it on the pose stack
+            float s = anim.getScale(new Vector3f()).x;
+            anim.scale(1 / s).assume(Matrix4f.PROPERTY_AFFINE | Matrix4f.PROPERTY_ORTHONORMAL);
+
+            Matrix4f local = new Matrix4f().translate(0.5f, 0.5f, 0.5f).mul(anim).translate(-0.5f, -0.5f, -0.5f);
             for (int i = 0; i < itemState.activeLayerCount; i++) {
                 itemState.layers[i].localTransform.mul(local);
             }
 
-            poseStack.scale(1, -1, -1);
+            poseStack.scale(s, -s, -s);
             Lighting lighting = mc.gameRenderer.getLighting();
             lighting.setupFor(blockModel ? Lighting.Entry.ITEMS_3D : Lighting.Entry.ITEMS_FLAT);
 
