@@ -58,6 +58,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
+import net.neoforged.neoforge.common.DataMapHooks;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
@@ -169,6 +170,11 @@ public class PlatHelperImpl {
 
     public static int getBurnTime(ItemStack stack) {
         return stack.getBurnTime(RecipeType.SMELTING);
+    }
+
+    @Nullable
+    public static Block getUnwaxed(Block block) {
+        return DataMapHooks.getBlockUnwaxed(block);
     }
 
     private static final ItemAbility TINKERS_LIGHT_FIRE = ItemAbility.get("light_fire");

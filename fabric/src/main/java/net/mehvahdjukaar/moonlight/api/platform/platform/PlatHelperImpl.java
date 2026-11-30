@@ -65,6 +65,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.item.HoneycombItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -155,6 +156,11 @@ public class PlatHelperImpl {
         var v = FuelRegistry.INSTANCE.get(stack.getItem());
         if (v == null) return 0;
         return v;
+    }
+
+    @Nullable
+    public static Block getUnwaxed(Block block) {
+        return HoneycombItem.WAX_OFF_BY_BLOCK.get().get(block);
     }
 
     public static boolean canLightFire(ItemStack stack) {

@@ -8,9 +8,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.HoneycombItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.WeatheringCopper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -102,6 +105,32 @@ public class TabAdderHelper {
 
     public void after(Predicate<ItemStack> target, ResourceKey<CreativeModeTab> tab, String feature, Supplier<?>... items) {
         if (isFeatureEnabled.test(feature)) unwrap(items, stacks -> event.addAfter(tab, target, stacks));
+    }
+
+    /**
+     * Adds each oxidation stage of base after the same stage of target, like vanilla groups copper.
+     * Only pass the unaffected blocks, the other stages are looked up from the oxidizables and waxables data maps
+     */
+    public void afterCopper(Block target, ResourceKey<CreativeModeTab> tab, String feature, Supplier<? extends Block> base) {
+        if (!isFeatureEnabled.test(feature)) return;
+        List<Block> targets = copperStages(target);
+        List<Block> stages = copperStages(base.get());
+        for (int i = 0; i < Math.min(targets.size(), stages.size()); i++) {
+            Block s = stages.get(i);
+            after(targets.get(i), tab, feature, () -> s);
+        }
+    }
+
+    private static List<Block> copperStages(Block base) {
+        List<Block> list = new ArrayList<>();
+        for (Block b = base; b != null; b = WeatheringCopper.getNext(b).orElse(null)) {
+            list.add(b);
+        }
+        int unwaxed = list.size();
+        for (int i = 0; i < unwaxed; i++) {
+            HoneycombItem.getWaxed(list.get(i).defaultBlockState()).ifPresent(w -> list.add(w.getBlock()));
+        }
+        return list;
     }
 
     public void add(ResourceKey<CreativeModeTab> tab, String feature, Supplier<?>... items) {

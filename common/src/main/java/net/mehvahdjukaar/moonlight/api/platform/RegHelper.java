@@ -62,6 +62,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -813,6 +814,41 @@ public class RegHelper {
             map.put(type, block);
         }
         return map;
+    }
+
+    //same order vanilla puts them in tabs
+    private static final List<String> COPPER_PREFIXES = List.of("", "exposed_", "weathered_", "oxidized_",
+            "waxed_", "waxed_exposed_", "waxed_weathered_", "waxed_oxidized_");
+
+    /**
+     * Registers the 4 weathering stages, then their 4 waxed versions.
+     * You still need the oxidizables and waxables data maps for them to actually age and wax
+     */
+    public static List<RegSupplier<Block>> registerWeatheringCopperBlocks(
+            ResourceLocation baseName, Function<BlockBehaviour.Properties, ? extends Block> waxedFactory,
+            BiFunction<WeatheringCopper.WeatherState, BlockBehaviour.Properties, ? extends Block> weatheringFactory,
+            Function<WeatheringCopper.WeatherState, BlockBehaviour.Properties> propertiesByState) {
+        List<RegSupplier<Block>> blocks = new ArrayList<>();
+        for (var state : WeatheringCopper.WeatherState.values()) {
+            blocks.add(registerBlock(baseName.withPrefix(COPPER_PREFIXES.get(state.ordinal())),
+                    () -> weatheringFactory.apply(state, propertiesByState.apply(state))));
+        }
+        for (var state : WeatheringCopper.WeatherState.values()) {
+            blocks.add(registerBlock(baseName.withPrefix(COPPER_PREFIXES.get(state.ordinal() + 4)),
+                    () -> waxedFactory.apply(propertiesByState.apply(state))));
+        }
+        return blocks;
+    }
+
+    public static List<RegSupplier<Block>> registerWeatheringCopperBlocksWithItems(
+            ResourceLocation baseName, Function<BlockBehaviour.Properties, ? extends Block> waxedFactory,
+            BiFunction<WeatheringCopper.WeatherState, BlockBehaviour.Properties, ? extends Block> weatheringFactory,
+            Function<WeatheringCopper.WeatherState, BlockBehaviour.Properties> propertiesByState) {
+        var blocks = registerWeatheringCopperBlocks(baseName, waxedFactory, weatheringFactory, propertiesByState);
+        for (var b : blocks) {
+            registerItem(b.getId(), () -> new BlockItem(b.get(), new Item.Properties()));
+        }
+        return blocks;
     }
 
     public interface LootInjectEvent {
