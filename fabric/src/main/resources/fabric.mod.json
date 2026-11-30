@@ -35,6 +35,7 @@
   ],
   "depends": {
     "fabric-api": ">=0.155.2+26.1.2",
+    "fabricloader": ">=0.19.3",
     "minecraft": "=${minecraft_version}"
   },
   "custom": {
