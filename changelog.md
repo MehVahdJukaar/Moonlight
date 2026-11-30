@@ -1,2 +1,1 @@
-- more trade fixes
-- fixed an issue with dynamic datapck when adding loot tables
+- added more shared api and helpers, including a utility for mods that add wind

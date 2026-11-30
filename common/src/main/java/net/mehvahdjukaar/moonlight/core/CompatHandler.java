@@ -17,6 +17,9 @@ public class CompatHandler {
     public static final boolean POLYMER = PlatHelper.isModLoaded("polymer-core");
     public static final boolean CONFIGURED = PlatHelper.isModLoaded("configured");
     public static final boolean VEIL = PlatHelper.isModLoaded("veil");
+    public static final boolean FROZENLIB = PlatHelper.isModLoaded("frozenlib");
+    public static final boolean WILDER_WILD = PlatHelper.isModLoaded("wilderwild");
+    public static final boolean BREEZY = PlatHelper.isModLoaded("breezy");
     //the companion lib is a separate jar so we cant just check for the mod id
     public static final boolean SABLE = classExists("dev.ryanhcode.sable.companion.SableCompanion");
 
