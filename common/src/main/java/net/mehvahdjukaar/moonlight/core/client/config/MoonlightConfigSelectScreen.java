@@ -120,7 +120,10 @@ public class MoonlightConfigSelectScreen extends Screen {
             Component subtitle = Component.literal(h.getFileName());
             ConfigAvailability availability = ConfigAvailability.of(h);
             rows.add(new ConfigHolderRow(label, subtitle, configFileIcon(h.getConfigType()), availability.reason(),
-                    () -> this.minecraft.setScreen(ClientHelper.makeConfigScreen(h, this, background))));
+                    () -> {
+                        Screen s = ClientHelper.makeConfigScreen(h, this, background);
+                        if (s != null) this.minecraft.setScreen(s);
+                    }));
         }
         this.list.setRows(rows);
         this.addRenderableWidget(this.list);
@@ -128,7 +131,12 @@ public class MoonlightConfigSelectScreen extends Screen {
         MediaButton.addAuthorMediaButtons(this, this::addRenderableWidget,
                 this.width / 2, this.height - 28, 22, modId, this::onClose);
         this.addRenderableWidget(new GearButton(8, this.height - 28, 20,
-                b -> this.minecraft.setScreen(new ModsTilesScreen(this, background))));
+                b -> this.minecraft.setScreen(ModsTilesScreen.openHubFrom(this, background))));
+    }
+
+    @Nullable
+    Screen parentScreen() {
+        return parent;
     }
 
     private int contentBottom() {

@@ -150,8 +150,12 @@ public class MoonlightConfigScreen extends ConfigPageScreen {
                     .bounds(this.width / 2 + 4, y, bw, 20).build());
         }
         this.addRenderableWidget(new GearButton(8, y, 20,
-                b -> this.minecraft.setScreen(new ModsTilesScreen(this, background))));
+                b -> this.minecraft.setScreen(ModsTilesScreen.openHubFrom(this, background))));
         refreshSave();
+    }
+
+    public Screen returnScreen() {
+        return session.returnScreen();
     }
 
     private void confirmResetAll() {
