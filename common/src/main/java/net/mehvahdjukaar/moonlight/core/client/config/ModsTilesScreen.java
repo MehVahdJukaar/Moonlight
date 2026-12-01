@@ -95,7 +95,7 @@ public class ModsTilesScreen extends Screen {
             if (ClientHelper.hasModConfigScreen(modId)) modIds.add(modId);
         }
         boolean convert = ClientConfigs.CONVERT_FOREIGN_CONFIGS.get().isOn();
-        boolean showAll = ClientConfigs.SHOW_ALL_MOD_CONFIGS.get() || convert;
+        boolean showAll = ClientConfigs.SHOW_ALL_MOD_CONFIGS.get();
         for (String modId : PlatHelper.getInstalledMods()) {
             if (asksForNativeScreen(modId)) {
                 if (ClientHelper.hasNativeForeignConfig(modId)) modIds.add(modId);
@@ -106,10 +106,25 @@ public class ModsTilesScreen extends Screen {
         return modIds;
     }
 
+    //from a gear button: reuses the hub we came from instead of stacking another one on top
+    public static Screen openHubFrom(Screen current, @Nullable ResourceLocation background) {
+        for (Screen s = current; s != null; s = parentOf(s)) {
+            if (s instanceof ModsTilesScreen hub) return hub;
+        }
+        return new ModsTilesScreen(current, background);
+    }
+
+    @Nullable
+    private static Screen parentOf(Screen s) {
+        if (s instanceof MoonlightConfigScreen c) return c.returnScreen();
+        if (s instanceof MoonlightConfigSelectScreen c) return c.parentScreen();
+        return null;
+    }
+
     public static boolean openModScreenOrModsScreen(String modId) {
-        Screen screen = modId.isEmpty()
-                ? new ModsTilesScreen(null, null)
-                : ModsTilesScreen.configScreenFor(modId, null, null);
+        Screen screen;
+        if (modId.isEmpty()) screen = ClientHelper.getModsListScreen(null, null);
+        else screen = ModsTilesScreen.configScreenFor(modId, null, null);
         if (screen == null) return false;
         Minecraft mc = Minecraft.getInstance();
         mc.tell(() -> mc.setScreen(screen));
@@ -118,6 +133,7 @@ public class ModsTilesScreen extends Screen {
 
     @Nullable
     public static Screen configScreenFor(String modId, @Nullable Screen parent, @Nullable ResourceLocation background) {
+        if (!ClientConfigs.CUSTOM_CONFIG_SCREEN.get()) return ClientHelper.getModConfigScreen(modId, parent);
         Screen s = MoonlightConfigSelectScreen.create(modId, parent, background);
         if (s == null && (asksForNativeScreen(modId) || shouldConvert(modId))) {
             s = ClientHelper.getNativeForeignConfigScreen(modId, parent, background);

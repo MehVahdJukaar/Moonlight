@@ -68,8 +68,9 @@ public class MoonlightForgeClient {
             if (!registered.add(modId)) continue;
             modList.getModContainerById(modId).ifPresent(c ->
                     c.registerExtensionPoint(IConfigScreenFactory.class, (container, parent) -> {
-                        // list every config registered for this mod (common, client, ...); opens the single one directly
-                        var screen = MoonlightConfigSelectScreen.create(modId, parent, null);
+                        //list every config registered for this mod (common, client, ...); opens the single one directly
+                        //the toggle can flip after startup, and holder.makeScreen would call back into this factory
+                        var screen = ClientConfigs.CUSTOM_CONFIG_SCREEN.get() ? MoonlightConfigSelectScreen.create(modId, parent, null) : null;
                         return screen != null ? screen : new ConfigurationScreen(container, parent);
                     }));
         }
