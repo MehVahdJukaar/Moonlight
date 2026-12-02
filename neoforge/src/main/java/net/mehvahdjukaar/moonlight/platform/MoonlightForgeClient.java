@@ -56,11 +56,6 @@ public class MoonlightForgeClient {
     }
 
     public static void afterLoad(FMLLoadCompleteEvent event) {
-        // When Moonlight's own custom screen is disabled, register nothing and let the loader handle config screens
-        // (NeoForge's own ConfigurationScreen, or Configured if installed).
-        if (!ClientConfigs.CUSTOM_CONFIG_SCREEN.get()) return;
-        // Otherwise route each mod's config button to the native Moonlight screen (one extension point per mod
-        // container; the vanilla ConfigurationScreen is kept as a fallback).
         Set<String> registered = new HashSet<>();
         ModList modList = ModList.get();
         for (var config : ModConfigHolder.getTrackedHolders()) {
@@ -74,6 +69,8 @@ public class MoonlightForgeClient {
                         return screen != null ? screen : new ConfigurationScreen(container, parent);
                     }));
         }
+
+        if (!ClientConfigs.CUSTOM_CONFIG_SCREEN.get()) return;
 
         //add one that request it
         for (String modId : PlatHelper.getInstalledMods()) {

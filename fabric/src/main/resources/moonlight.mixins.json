@@ -10,6 +10,7 @@
     "BlockModelMixin",
     "ClientLanguagesMixin",
     "ClientPacketListenerMixin",
+    "CreateWorldScreenMixin",
     "EffectInstanceMixin",
     "ItemRendererAccessor",
     "ItemRendererMixin",
@@ -26,7 +27,6 @@
   ],
   "mixins": [
     "HoldingPlayerMixin",
-    "CreateWorldScreenMixin",
     "FireBlockMixin",
     "MappedRegistryAccessor",
     "MinecraftServerMixin",

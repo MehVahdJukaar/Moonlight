@@ -1,2 +1,1 @@
-- added more shared api and helpers, including a utility for mods that add wind
-- fixes
+- hotfix, fixes a recent server only crash 
