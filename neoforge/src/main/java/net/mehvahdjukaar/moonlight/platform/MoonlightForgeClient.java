@@ -70,7 +70,6 @@ public class MoonlightForgeClient {
     }
 
     public static void afterLoad(FMLLoadCompleteEvent event) {
-        if (!ClientConfigs.CUSTOM_CONFIG_SCREEN.get()) return;
         Set<String> registered = new HashSet<>();
         ModList modList = ModList.get();
         for (var config : ModConfigHolder.getTrackedHolders()) {
@@ -84,6 +83,8 @@ public class MoonlightForgeClient {
                         return screen != null ? screen : new ConfigurationScreen(container, parent);
                     }));
         }
+
+        if (!ClientConfigs.CUSTOM_CONFIG_SCREEN.get()) return;
 
         //add one that request it
         for (String modId : PlatHelper.getInstalledMods()) {
