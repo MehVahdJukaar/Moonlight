@@ -1,6 +1,6 @@
 modLoader = "javafml"
 loaderVersion = "[40,)"
-license = "gplv3"
+license = "Supplementaries Team License v1.6"
 issueTrackerURL = "https://github.com/MehVahdJukaar/Moonlight/issues" #optional
 
 [[mods]]
