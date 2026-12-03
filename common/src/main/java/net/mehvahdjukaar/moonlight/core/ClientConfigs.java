@@ -54,7 +54,7 @@ public class ClientConfigs {
         CUSTOM_CONFIG_SCREEN = builder.comment("Use Moonlight's config screen. When off, configs open the loader's screen instead: NeoForge's own (or Configured). Fabric has no such screen, so there configs can't be edited in game")
                 .define("custom_config_screen", true);
         SHOW_ALL_MOD_CONFIGS = builder.comment("Give every installed mod with a config screen a tile, not just the ones using Moonlight. Their own screen opens when clicked")
-                .define("show_all_mod_configs", false);
+                .define("show_all_mod_configs", true);
         CONVERT_FOREIGN_CONFIGS = builder.comment("Draw other mods' configs inside Moonlight's screen instead of theirs (NeoForge only). GENERIC_ONLY covers just the mods that never wrote a screen of their own, ALWAYS covers every mod. Per world server configs are only shown while a world is open. Best effort: options we can't show are left as they are")
                 .define("convert_foreign_configs", ForeignConfigMode.GENERIC_ONLY);
         CONFIG_ITEM_CAROUSEL = builder.comment("Show a slowly panning strip of a mod's items on its config screen")
