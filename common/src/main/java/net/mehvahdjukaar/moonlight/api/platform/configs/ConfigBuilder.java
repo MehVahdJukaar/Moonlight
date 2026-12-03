@@ -100,6 +100,7 @@ public abstract class ConfigBuilder {
         this.uiStack.push(this.uiRoot);
         this.gateStack.push(() -> true);
         Consumer<AfterLanguageLoadEvent> consumer = e -> {
+            ConfigLangExporter.pruneInDev(name.getNamespace());
             moonlightNames.forEach((key, rawName) -> {
                 String shared = e.getEntry(moonlightNamedKey(rawName));
                 if (shared != null) e.addEntry(key, shared);
@@ -140,7 +141,7 @@ public abstract class ConfigBuilder {
 
     public abstract ConfigBuilder pop();
 
-    /** Stops moonlight from writing missing config lang keys into your en_us.json when running in dev. */
+    /** Stops moonlight from editing the config lang keys in your en_us.json when running in dev. */
     public <T extends ConfigBuilder> T disableLangExport() {
         ConfigLangExporter.disableFor(name.getNamespace());
         return (T) this;
