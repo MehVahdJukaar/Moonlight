@@ -1,5 +1,6 @@
 import com.possible_triangle.gradle.settings.HelperExtension
 import com.possible_triangle.gradle.settings.ResolutionStrategy
+import jdk.tools.jlink.resources.plugins
 
 pluginManagement {
     repositories {
