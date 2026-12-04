@@ -1,1 +1,1 @@
-- hotfix, fixes a recent server only crash 
+- added getHumanoidArmorModel to ItemRenderExtension
