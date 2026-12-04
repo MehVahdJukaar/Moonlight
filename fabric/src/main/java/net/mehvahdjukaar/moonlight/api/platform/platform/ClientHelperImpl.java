@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
+import net.mehvahdjukaar.moonlight.api.client.ItemRenderExtension;
 import net.mehvahdjukaar.moonlight.api.client.model.platform.MLFabricModelLoaderRegistry;
 import net.mehvahdjukaar.moonlight.api.integration.mod_menu.ModMenuCompat;
 import net.mehvahdjukaar.moonlight.api.item.IItemDecoratorRenderer;
@@ -21,6 +22,7 @@ import net.mehvahdjukaar.moonlight.core.Moonlight;
 import net.mehvahdjukaar.moonlight.core.misc.platform.ITextureAtlasSpriteExtension;
 import net.mehvahdjukaar.moonlight.platform.MoonlightFabricClient;
 import net.minecraft.client.color.block.BlockColor;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
@@ -42,9 +44,13 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.ItemLike;
@@ -316,12 +322,27 @@ public class ClientHelperImpl {
         });
     }
 
+    public static final Map<Item, ItemRenderExtension> ARMOR_MODEL_EXTENSIONS = new IdentityHashMap<>();
+
+    private static boolean overridesArmorModel(ItemRenderExtension extension) {
+        try {
+            return extension.getClass().getMethod("getHumanoidArmorModel", LivingEntity.class, ItemStack.class,
+                    EquipmentSlot.class, HumanoidModel.class).getDeclaringClass() != ItemRenderExtension.class;
+        } catch (NoSuchMethodException e) {
+            return false;
+        }
+    }
+
     public static void addItemRenderersRegistration(Consumer<ClientHelper.ItemRendererEvent> eventListener) {
         MoonlightFabricClient.addClientTask(() -> {
             eventListener.accept((item, renderer) -> {
                 var rend = renderer.getItemRenderer();
                 if (rend instanceof BuiltinItemRendererRegistry.DynamicItemRenderer br) {
                     BuiltinItemRendererRegistry.INSTANCE.register(item, br);
+                }
+                if ((item.asItem() instanceof ArmorItem) && overridesArmorModel(renderer)) {
+                //Moonlight.LOGGER.info("custom armor model for {}", item.asItem());
+                    ARMOR_MODEL_EXTENSIONS.put(item.asItem(), renderer);
                 }
             });
         });

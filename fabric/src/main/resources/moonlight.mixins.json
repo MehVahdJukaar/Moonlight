@@ -12,6 +12,7 @@
     "ClientPacketListenerMixin",
     "CreateWorldScreenMixin",
     "EffectInstanceMixin",
+    "HumanoidArmorLayerMixin",
     "ItemRendererAccessor",
     "ItemRendererMixin",
     "LocalPlayerMixin",
