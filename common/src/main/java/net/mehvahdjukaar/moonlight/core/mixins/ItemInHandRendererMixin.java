@@ -2,9 +2,7 @@ package net.mehvahdjukaar.moonlight.core.mixins;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.mehvahdjukaar.moonlight.api.item.ClientAnimationExtension;
-import net.mehvahdjukaar.moonlight.api.item.IFirstPersonAnimationProvider;
-import net.mehvahdjukaar.moonlight.api.item.IFirstPersonSpecialItemRenderer;
+import net.mehvahdjukaar.moonlight.api.client.ItemRenderExtension;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -27,12 +25,11 @@ public abstract class ItemInHandRendererMixin {
                                       InteractionHand hand, float swingProgress, ItemStack stack,
                                       float handHeight, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
                                       int combinedLight, CallbackInfo ci) {
-        ClientAnimationExtension ext = ClientAnimationExtension.get(stack.getItem());
-        IFirstPersonAnimationProvider provider = ext == null ? null : ext.firstPersonAnimation();
-        if (provider != null) {
+        ItemRenderExtension ext = ItemRenderExtension.get(stack.getItem());
+        if (ext != null) {
             boolean mainHanded = hand == InteractionHand.MAIN_HAND;
             HumanoidArm arm = mainHanded ? player.getMainArm() : player.getMainArm().getOpposite();
-            provider.animateItemFirstPerson(player, stack, hand, arm, poseStack, partialTicks, pitch, swingProgress, handHeight);
+            ext.animateItemFirstPerson(player, stack, hand, arm, poseStack, partialTicks, pitch, swingProgress, handHeight);
         }
     }
 
@@ -44,10 +41,9 @@ public abstract class ItemInHandRendererMixin {
                                         float swingProgress, ItemStack stack, float equippedProgress,
                                         PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int combinedLight, CallbackInfo ci,
                                         @Local HumanoidArm arm) {
-        ClientAnimationExtension ext = ClientAnimationExtension.get(stack.getItem());
-        IFirstPersonSpecialItemRenderer provider = ext == null ? null : ext.firstPersonRenderer();
-        if (provider != null) {
-            if (provider.renderFirstPersonItem(player, stack, hand, arm, poseStack, partialTicks, pitch, swingProgress, equippedProgress,
+        ItemRenderExtension ext = ItemRenderExtension.get(stack.getItem());
+        if (ext != null) {
+            if (ext.renderFirstPersonItem(player, stack, hand, arm, poseStack, partialTicks, pitch, swingProgress, equippedProgress,
                     submitNodeCollector, combinedLight, (ItemInHandRenderer) (Object) this)) {
                 poseStack.popPose();
                 ci.cancel();

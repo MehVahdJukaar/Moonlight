@@ -1,7 +1,6 @@
 package net.mehvahdjukaar.moonlight.core.mixins;
 
-import net.mehvahdjukaar.moonlight.api.item.ClientAnimationExtension;
-import net.mehvahdjukaar.moonlight.api.item.IThirdPersonAnimationProvider;
+import net.mehvahdjukaar.moonlight.api.client.ItemRenderExtension;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.world.entity.HumanoidArm;
@@ -35,12 +34,13 @@ public abstract class ThirdPersonRendererMixin {
             ci.cancel();
             return;
         }
-        ClientAnimationExtension ext = ClientAnimationExtension.get(stack.getItem());
-        IThirdPersonAnimationProvider provider = ext == null ? null : ext.thirdPersonAnimation();
-        if (provider == null) return;
-        var result = provider.poseArm(stack, (HumanoidModel<?>) (Object) this, state, arm);
-        if (result == IThirdPersonAnimationProvider.Result.PASS) return;
-        if (result == IThirdPersonAnimationProvider.Result.HANDLED_BOTH_ARMS) this.moonlight$posedBothArms = true;
+        ItemRenderExtension ext = ItemRenderExtension.get(stack.getItem());
+        if (ext == null) return;
+        var result = ext.poseArm(stack, (HumanoidModel<?>) (Object) this, state, arm);
+        if (result == ItemRenderExtension.ArmPoseResult.PASS) {
+            return;
+        }
+        if (result == ItemRenderExtension.ArmPoseResult.HANDLED_BOTH_ARMS) this.moonlight$posedBothArms = true;
         ci.cancel();
     }
 

@@ -1,5 +1,6 @@
 package net.mehvahdjukaar.moonlight.api.platform.platform;
 
+import net.mehvahdjukaar.moonlight.core.misc.IExtendedItem;
 import net.mehvahdjukaar.moonlight.api.client.ExtraEntityRenderDataKey;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.Entity;
@@ -224,6 +225,13 @@ public class ClientHelperImpl {
     }
 
     public static final Map<ItemLike, IItemDecoratorRenderer> ITEM_DECORATORS = new IdentityHashMap<>();
+
+    public static void addItemRenderersRegistration(Consumer<ClientHelper.ItemRendererEvent> eventListener) {
+        Moonlight.assertInitPhase();
+        MoonlightFabricClient.addClientTask(() -> {
+            eventListener.accept((item, ext) -> ((IExtendedItem) item.asItem()).moonlight$setRenderExtension(ext));
+        });
+    }
 
     public static void addItemDecoratorsRegistration(Consumer<ClientHelper.ItemDecoratorEvent> eventListener) {
         Moonlight.assertInitPhase();

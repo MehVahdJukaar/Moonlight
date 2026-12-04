@@ -6,9 +6,9 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Poses the holder arms before the item renders in third person. Attach with ClientAnimationExtension.attach.
- * Return ArmPose.SPYGLASS from getUseAnimation to skip the arm bob, or unbob with AnimationUtils.bobModelPart(arm, entity.tickCount, -1.0F).
- */
+ * Use ItemRenderExtension.
+ * */
+@Deprecated(forRemoval = true)
 public interface IThirdPersonAnimationProvider {
 
     enum Result {

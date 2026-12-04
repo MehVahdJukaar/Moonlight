@@ -1,4 +1,4 @@
-import net.mehvahdjukaar.moonlight.api.item.ClientAnimationExtension;
+import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.consume_effects.UseAnim;
@@ -10,9 +10,11 @@ public class ItemAnimationExample extends Item {
 
     public ItemAnimationExample(Properties properties) {
         super(properties);
-        // pass a lambda, not a method reference or a ready made instance: on a dedicated server the supplier is
-        // never called, so ItemAnimationExampleRenderer is never loaded there
-        ClientAnimationExtension.attach(this, () -> new ItemAnimationExampleRenderer(this));
+    }
+
+    // call from your client init
+    public static void registerRenderers(Item item) {
+        ClientHelper.addItemRenderersRegistration(event -> event.register(item, new ItemAnimationExampleRenderer(item)));
     }
 
     @Override

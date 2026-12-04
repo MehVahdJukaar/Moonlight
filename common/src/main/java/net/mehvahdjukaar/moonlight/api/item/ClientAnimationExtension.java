@@ -1,19 +1,30 @@
 package net.mehvahdjukaar.moonlight.api.item;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.mehvahdjukaar.moonlight.api.client.ItemRenderExtension;
 import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.moonlight.core.Moonlight;
 import net.mehvahdjukaar.moonlight.core.misc.IExtendedItem;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
 
 /**
- * Client only animation and rendering hooks attached to an item, one slot per interface. The hook interfaces
- * mention client classes in their signatures, so they must never be implemented by an item class: write a separate
- * class for them and attach it here.
+ * Use ItemRenderExtension
  */
-public final class ClientAnimationExtension {
+@Deprecated(forRemoval = true)
+public final class ClientAnimationExtension implements ItemRenderExtension {
 
     @Nullable
     private IFirstPersonAnimationProvider firstPersonAnimation;
@@ -32,10 +43,11 @@ public final class ClientAnimationExtension {
         if (!PlatHelper.getPhysicalSide().isClient()) return;
         Object extension = extensionSupplier.get();
         IExtendedItem extendedItem = (IExtendedItem) item;
-        ClientAnimationExtension ext = extendedItem.moonlight$getClientAnimationExtension();
+        ClientAnimationExtension ext = extendedItem.moonlight$getRenderExtension() instanceof ClientAnimationExtension c ? c : null;
         if (ext == null) {
-            ext = new ClientAnimationExtension();
-            extendedItem.moonlight$setClientAnimationExtension(ext);
+            ClientAnimationExtension adapter = new ClientAnimationExtension();
+            extendedItem.moonlight$setRenderExtension(adapter);
+            ext = adapter;
         }
         boolean claimedAnything = false;
         if (extension instanceof IFirstPersonAnimationProvider p) {
@@ -72,7 +84,7 @@ public final class ClientAnimationExtension {
 
     @Nullable
     public static ClientAnimationExtension get(Item item) {
-        return ((IExtendedItem) item).moonlight$getClientAnimationExtension();
+        return ((IExtendedItem) item).moonlight$getRenderExtension() instanceof ClientAnimationExtension c ? c : null;
     }
 
     @Nullable
@@ -93,5 +105,43 @@ public final class ClientAnimationExtension {
     @Nullable
     public IThirdPersonSpecialItemRenderer thirdPersonRenderer() {
         return thirdPersonRenderer;
+    }
+
+    @Override
+    public void animateItemFirstPerson(Player entity, ItemStack stack, InteractionHand hand, HumanoidArm arm, PoseStack poseStack,
+                                       float partialTicks, float pitch, float attackAnim, float handHeight) {
+        if (firstPersonAnimation != null) {
+            firstPersonAnimation.animateItemFirstPerson(entity, stack, hand, arm, poseStack, partialTicks,pitch, attackAnim, handHeight);
+        }
+    }
+
+    @Override
+    public boolean renderFirstPersonItem(AbstractClientPlayer player, ItemStack stack, InteractionHand hand, HumanoidArm arm, PoseStack poseStack,
+                                         float partialTicks, float pitch, float attackAnim, float equipAnim,
+                                         SubmitNodeCollector submitNodeCollector, int light, ItemInHandRenderer renderer) {
+        return firstPersonRenderer != null && firstPersonRenderer.renderFirstPersonItem(player, stack, hand, arm, poseStack,
+                partialTicks, pitch, attackAnim, equipAnim, submitNodeCollector, light, renderer);
+    }
+
+    @Override
+    public ArmPoseResult poseArm(ItemStack stack, HumanoidModel<?> model, HumanoidRenderState state, HumanoidArm arm) {
+        if (thirdPersonAnimation == null) {
+            return ArmPoseResult.PASS;
+        }
+        return switch (thirdPersonAnimation.poseArm(stack, model, state, arm)) {
+            case PASS -> ArmPoseResult.PASS;
+            case HANDLED -> ArmPoseResult.HANDLED;
+            case HANDLED_BOTH_ARMS -> ArmPoseResult.HANDLED_BOTH_ARMS;
+        };
+    }
+
+    @Override
+    public boolean renderThirdPersonItem(HumanoidModel<AvatarRenderState> parentModel, AvatarRenderState state, ItemStack stack,
+                                         HumanoidArm arm, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light) {
+        if (thirdPersonRenderer == null) {
+            return false;
+        }
+        thirdPersonRenderer.renderThirdPersonItem(parentModel, state, stack, arm, poseStack, submitNodeCollector, light);
+        return true;
     }
 }

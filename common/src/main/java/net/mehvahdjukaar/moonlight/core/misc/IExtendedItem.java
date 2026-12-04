@@ -1,6 +1,6 @@
 package net.mehvahdjukaar.moonlight.core.misc;
 
-import net.mehvahdjukaar.moonlight.api.item.ClientAnimationExtension;
+import net.mehvahdjukaar.moonlight.api.client.ItemRenderExtension;
 import net.mehvahdjukaar.moonlight.api.item.additional_placements.AdditionalItemPlacement;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
@@ -17,8 +17,8 @@ public interface IExtendedItem {
     void moonlight$setAdditionalBehavior(AdditionalItemPlacement b);
 
     @Nullable
-    ClientAnimationExtension moonlight$getClientAnimationExtension();
+    ItemRenderExtension moonlight$getRenderExtension();
 
-    void moonlight$setClientAnimationExtension(ClientAnimationExtension b);
+    void moonlight$setRenderExtension(ItemRenderExtension b);
 
 }

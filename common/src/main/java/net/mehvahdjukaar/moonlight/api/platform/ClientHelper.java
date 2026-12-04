@@ -2,6 +2,7 @@ package net.mehvahdjukaar.moonlight.api.platform;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.serialization.MapCodec;
+import net.mehvahdjukaar.moonlight.api.client.ItemRenderExtension;
 import net.mehvahdjukaar.candlelight.api.PlatformImpl;
 import net.mehvahdjukaar.moonlight.api.client.ExtraEntityRenderDataKey;
 import net.mehvahdjukaar.moonlight.api.client.gui.IItemDecoratorRenderer;
@@ -162,6 +163,16 @@ public class ClientHelper {
 
     @PlatformImpl
     public static void addParticleRegistration(Consumer<ParticleEvent> eventListener) {
+        throw new AssertionError();
+    }
+
+    @FunctionalInterface
+    public interface ItemRendererEvent {
+        void register(ItemLike item, ItemRenderExtension extension);
+    }
+
+    @PlatformImpl
+    public static void addItemRenderersRegistration(Consumer<ItemRendererEvent> eventListener) {
         throw new AssertionError();
     }
 

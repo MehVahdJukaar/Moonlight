@@ -8,6 +8,8 @@
     "ClientLanguagesMixin",
     "CreateWorldScreenMixin",
     "EntityRendererMixin",
+    "EquipmentLayerRendererMixin",
+    "GuiMixin",
     "ItemRendererMixin",
     "LocalPlayerMixin",
     "ParticleEngineMixin",

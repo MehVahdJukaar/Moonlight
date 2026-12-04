@@ -1,9 +1,11 @@
 package net.mehvahdjukaar.moonlight.api.platform.platform;
 
+import net.mehvahdjukaar.moonlight.core.misc.IExtendedItem;
 import net.mehvahdjukaar.moonlight.api.client.ExtraEntityRenderDataKey;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.Entity;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.mehvahdjukaar.moonlight.api.client.model.platform.CustomUnbakedModelWrapper;
 import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
@@ -321,6 +323,13 @@ public class ClientHelperImpl {
                                          RandomSource random, List<BlockStateModelPart> parts) {
         if (level == null || pos == null || state == null) model.collectParts(random, parts);
         else model.collectParts(level, pos, state, random, parts);
+    }
+
+    public static void addItemRenderersRegistration(Consumer<ClientHelper.ItemRendererEvent> eventListener) {
+        Moonlight.assertInitPhase();
+        Consumer<RegisterClientExtensionsEvent> eventConsumer = event ->
+                eventListener.accept((item, ext) -> ((IExtendedItem) item.asItem()).moonlight$setRenderExtension(ext));
+        getCurrentBus().addListener(eventConsumer);
     }
 
     public static void addItemDecoratorsRegistration(Consumer<ClientHelper.ItemDecoratorEvent> eventListener) {

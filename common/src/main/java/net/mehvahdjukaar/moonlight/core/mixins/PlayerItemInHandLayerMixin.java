@@ -1,8 +1,7 @@
 package net.mehvahdjukaar.moonlight.core.mixins;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.mehvahdjukaar.moonlight.api.item.ClientAnimationExtension;
-import net.mehvahdjukaar.moonlight.api.item.IThirdPersonSpecialItemRenderer;
+import net.mehvahdjukaar.moonlight.api.client.ItemRenderExtension;
 import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HeadedModel;
@@ -33,12 +32,12 @@ public abstract class PlayerItemInHandLayerMixin<S extends AvatarRenderState, M 
     private void moonlight$specialThirdPersonRenderer(S state, ItemStackRenderState item, ItemStack stack, HumanoidArm arm,
                                                       PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
                                                       int light, CallbackInfo ci) {
-        ClientAnimationExtension ext = ClientAnimationExtension.get(stack.getItem());
-        IThirdPersonSpecialItemRenderer provider = ext == null ? null : ext.thirdPersonRenderer();
-        if (provider != null && this.getParentModel() instanceof HumanoidModel<?> model) {
-            provider.renderThirdPersonItem((HumanoidModel<AvatarRenderState>) model, state, stack, arm,
-                    poseStack, submitNodeCollector, light);
-            ci.cancel();
+        ItemRenderExtension ext = ItemRenderExtension.get(stack.getItem());
+        if (ext != null && this.getParentModel() instanceof HumanoidModel<?> model) {
+            if (ext.renderThirdPersonItem((HumanoidModel<AvatarRenderState>) model, state, stack, arm,
+                    poseStack, submitNodeCollector, light)) {
+                ci.cancel();
+            }
         }
     }
 

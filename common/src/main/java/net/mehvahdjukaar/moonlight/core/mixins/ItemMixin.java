@@ -1,6 +1,6 @@
 package net.mehvahdjukaar.moonlight.core.mixins;
 
-import net.mehvahdjukaar.moonlight.api.item.ClientAnimationExtension;
+import net.mehvahdjukaar.moonlight.api.client.ItemRenderExtension;
 import net.mehvahdjukaar.moonlight.api.item.additional_placements.AdditionalItemPlacement;
 import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.moonlight.api.map.ExpandedMapData;
@@ -35,7 +35,7 @@ public abstract class ItemMixin implements IExtendedItem {
 
     @Nullable
     @Unique
-    ClientAnimationExtension moonlight$clientAnimationProvider;
+    ItemRenderExtension moonlight$renderExtension;
 
     //delegates stuff to internal blockItem
     @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)
@@ -72,12 +72,12 @@ public abstract class ItemMixin implements IExtendedItem {
     }
 
     @Override
-    public @Nullable ClientAnimationExtension moonlight$getClientAnimationExtension() {
-        return moonlight$clientAnimationProvider;
+    public @Nullable ItemRenderExtension moonlight$getRenderExtension() {
+        return moonlight$renderExtension;
     }
 
     @Override
-    public void moonlight$setClientAnimationExtension(ClientAnimationExtension obj) {
-        this.moonlight$clientAnimationProvider = obj;
+    public void moonlight$setRenderExtension(ItemRenderExtension obj) {
+        this.moonlight$renderExtension = obj;
     }
 }

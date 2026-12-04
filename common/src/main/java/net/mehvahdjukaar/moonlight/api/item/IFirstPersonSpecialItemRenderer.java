@@ -9,8 +9,9 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Takes over first person item rendering, arm included, like vanilla maps do. Attach with ClientAnimationExtension.attach.
+ * Use ItemRenderExtension. Takes over first person item rendering, arm included, like vanilla maps do. Attach with ClientAnimationExtension.attach.
  */
+@Deprecated(forRemoval = true)
 public interface IFirstPersonSpecialItemRenderer {
 
     /** Return true to cancel the vanilla item renderer. */
