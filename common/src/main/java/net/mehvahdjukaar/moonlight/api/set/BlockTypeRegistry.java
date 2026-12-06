@@ -177,7 +177,7 @@ public abstract class BlockTypeRegistry<T extends BlockType> implements IdMap<T>
                 //skip stuff that wont be on the client
                 if (CompatHandler.POLYMER && PolymerCompat.isPolymerObj(b)) continue;
                 this.detectTypeFromBlock(b, Utils.getID(b)).ifPresent(t -> {
-                    if (!notInclude.contains(t.getId())) this.register(t);
+                    if (!notInclude.contains(t.getId()) && hasItem(t.mainChild())) this.register(t);
                 });
             }
             isBeingFrozenHack = false;
@@ -185,6 +185,12 @@ public abstract class BlockTypeRegistry<T extends BlockType> implements IdMap<T>
             notInclude.clear();
         }
 
+    }
+
+    //block.asItem() isn't usable yet here, so we go by id
+    private static boolean hasItem(ItemLike mainChild) {
+        if (mainChild instanceof Block b) return BuiltInRegistries.ITEM.containsKey(Utils.getID(b));
+        return mainChild != Items.AIR;
     }
 
     /**
