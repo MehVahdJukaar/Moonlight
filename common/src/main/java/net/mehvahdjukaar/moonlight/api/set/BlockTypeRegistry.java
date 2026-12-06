@@ -9,6 +9,7 @@ import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.moonlight.api.util.INamedSupplier;
 import net.mehvahdjukaar.moonlight.api.util.Utils;
 import net.mehvahdjukaar.moonlight.core.CompatHandler;
+import net.mehvahdjukaar.moonlight.core.Moonlight;
 import net.mehvahdjukaar.moonlight.core.integration.PolymerCompat;
 import net.mehvahdjukaar.moonlight.core.set.BlockSetInternal;
 import net.minecraft.core.IdMap;
@@ -201,7 +202,12 @@ public abstract class BlockTypeRegistry<T extends BlockType> implements IdMap<T>
                 //skip stuff that wont be on the client
                 if (CompatHandler.POLYMER && PolymerCompat.isPolymerObj(b)) continue;
                 this.detectTypeFromBlock(b, Utils.getID(b)).ifPresent(t -> {
-                    if (!notInclude.contains(t.getId())) this.register(t);
+                    if (notInclude.contains(t.getId())) return;
+                    if (!hasItem(t.mainChild())) {
+                        Moonlight.LOGGER.info("Skipping {} {}: main child {} has no item", this.name, t.getId(), t.mainChild());
+                        return;
+                    }
+                    this.register(t);
                 });
             }
             isBeingFrozenHack = false;
@@ -209,6 +215,12 @@ public abstract class BlockTypeRegistry<T extends BlockType> implements IdMap<T>
             notInclude.clear();
         }
 
+    }
+
+    //block.asItem() isn't usable yet here, so we go by id
+    private static boolean hasItem(ItemLike mainChild) {
+        if (mainChild instanceof Block b) return BuiltInRegistries.ITEM.containsKey(Utils.getID(b));
+        return mainChild != Items.AIR;
     }
 
     /**
