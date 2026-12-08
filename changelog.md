@@ -1,3 +1,3 @@
 - added more shared api and helpers, including a utility for mods that add wind
 - fixes
-- added ItemRenderExtension back, one interface for all item render hooks (hand, armor model, helmet overlay). ClientAnimationExtension and the split hand interfaces are deprecated
+- added ItemRenderExtension back and improved its api

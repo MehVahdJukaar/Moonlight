@@ -73,7 +73,7 @@ public class ConfigLangExporter {
 
     public static void pruneInDev(String modId) {
         Set<String> known = KNOWN_KEYS.get(modId);
-        if (isDisabled(modId) || known == null || !PRUNED.add(modId)) {
+        if (!PlatHelper.getPlatform().isForge() || isDisabled(modId) || known == null || !PRUNED.add(modId)) {
             return;
         }
         String prefix = modId + ".configuration.";
