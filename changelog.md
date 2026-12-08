@@ -1,1 +1,2 @@
-- added getHumanoidArmorModel to ItemRenderExtension
+- more api for client item extensions
+- more tuning to leaf and wood type detection
