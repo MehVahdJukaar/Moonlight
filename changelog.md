@@ -1,3 +1,1 @@
-- added more shared api and helpers, including a utility for mods that add wind
-- fixes
-- added ItemRenderExtension back and improved its api
+fixed an issue with sable compat (off since sable isnt on yet)

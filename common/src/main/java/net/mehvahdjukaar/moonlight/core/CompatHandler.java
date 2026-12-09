@@ -18,7 +18,7 @@ public class CompatHandler {
     public static final boolean FROZENLIB = PlatHelper.isModLoaded("frozenlib");
     public static final boolean WILDER_WILD = PlatHelper.isModLoaded("wilderwild");
     public static final boolean BREEZY = PlatHelper.isModLoaded("breezy");
-    public static final boolean SABLE = PlatHelper.isModLoaded("sable");
+    public static final boolean SABLE = PlatHelper.isModLoaded("sable") && false; //TODO: add back
 
     private static boolean classExists(String className) {
         try {
