@@ -215,9 +215,13 @@ public abstract class BlockTypeRegistry<T extends BlockType> implements IdMap<T>
             if (ofBlock != null) return ofBlock;
         }
         if (itemLike instanceof Block block) {
-            Item item = block.asItem();
+            //not asItem(), that one caches air if items aren't registered yet
+            Item item = Item.byBlock(block);
             if (item == Items.AIR) {
-                throw new IllegalStateException("Block " + block + " has no item. This likely means getBlockTypeOf was called too early. This is a bug");
+                if (!frozen) {
+                    throw new IllegalStateException("Block " + block + " has no item. This likely means getBlockTypeOf was called too early. This is a bug");
+                }
+                return null;
             }
             return childrenToType.get(item);
         }
