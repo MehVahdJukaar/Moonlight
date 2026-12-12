@@ -96,7 +96,7 @@ public class MoonlightConfigScreen extends ConfigPageScreen {
                 : Math.max(PANE_MIN_WIDTH, Math.min(paneWidth(this.width), this.width - ROW_WIDTH - ROW_SIDE_ROOM));
         int listWidth = this.width - panelWidth;
         int listHeight = this.height - HEADER - FOOTER;
-        double scroll = this.list == null ? 0 : this.list.getScrollAmount();
+        double scroll = this.list == null ? 0 : this.list.scrollAmount();
         this.list = new ConfigRowList(this.minecraft, listWidth, listHeight, HEADER, ITEM_HEIGHT);
         this.list.setRowWidth(Math.min(ROW_WIDTH, listWidth - ROW_SIDE_ROOM));
         this.panel = null;

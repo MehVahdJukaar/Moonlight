@@ -1,1 +1,1 @@
-fixed an issue with sable compat (off since sable isnt on yet)
+fixed a crash with custom baked models when breaking them
