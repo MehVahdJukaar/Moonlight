@@ -19,6 +19,11 @@ public record CustomBlockModelWrapper(CustomBlockModel inner) implements BlockSt
     @Override
     public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
                              List<BlockStateModelPart> parts) {
+        //breaking overlay asks us to render air for some reason
+        if (state.isAir()) {
+            this.collectParts(random, parts);
+            return;
+        }
         parts.add(this.buildPart(level, pos, state, random, dataAt(level, pos)));
     }
 
