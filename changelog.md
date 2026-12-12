@@ -1,2 +1,1 @@
-- more api for client item extensions
-- more tuning to leaf and wood type detection
+fixed a very rare crash when some blocks would use the wood api with an block with no item
