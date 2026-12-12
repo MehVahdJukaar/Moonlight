@@ -115,8 +115,10 @@ public class SchemaEditScreen extends ConfigPageScreen {
     protected void init() {
         this.overlay.clear();
 
+        double scroll = this.list == null ? 0 : this.list.getScrollAmount();
         this.list = new ConfigRowList(this.minecraft, this.width, this.height - HEADER - FOOTER - extraFooter, HEADER, ITEM_HEIGHT);
         populate();
+        this.list.setScrollAmount(scroll);
         this.addRenderableWidget(this.list);
 
         int y = this.height - 28;
