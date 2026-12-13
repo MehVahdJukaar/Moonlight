@@ -1,1 +1,1 @@
-fixed a crash with custom baked models when breaking them
+fixed a crash triggered by new versions of MCA
