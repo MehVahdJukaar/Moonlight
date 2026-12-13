@@ -18,8 +18,6 @@ import java.util.Map;
 
 public class FakeLocalPlayer extends AbstractClientPlayer {
 
-    // see FakeGenericPlayer: weak values as well as weak keys, or the cached player would keep its own
-    // level key alive forever
     private static final Map<ClientLevel, Map<GameProfile, FakeLocalPlayer>> FAKE_PLAYERS =
             new MapMaker().weakKeys().makeMap();
 
@@ -36,7 +34,8 @@ public class FakeLocalPlayer extends AbstractClientPlayer {
         FAKE_PLAYERS.keySet().removeIf(l -> l == level);
     }
 
-    private final EntityDimensions dimensions = EntityDimensions.fixed(0, 0);
+    //static since somemods refreshes dimensions from the super constructor
+    private static final EntityDimensions DIMENSIONS = EntityDimensions.fixed(0, 0);
 
     public FakeLocalPlayer(ClientLevel pClientLevel, GameProfile pGameProfile) {
         super(pClientLevel, pGameProfile);
@@ -54,7 +53,7 @@ public class FakeLocalPlayer extends AbstractClientPlayer {
 
     @Override
     public EntityDimensions getDefaultDimensions(Pose pose) {
-        return dimensions;
+        return DIMENSIONS;
     }
 
     @Override

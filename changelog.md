@@ -1,1 +1,1 @@
-minor config screen fixes
+fixed a crash triggered by new versions of MCA
