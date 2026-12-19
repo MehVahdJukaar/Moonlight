@@ -148,8 +148,10 @@ public abstract class DataMapBridge<T, O> extends SimplePreparableReloadListener
         var ops = RegistryOps.create(JsonOps.INSTANCE, registryAccess);
         for (var entry : jsons) {
             if (entry instanceof JsonObject jo && jo.has(ML_MARKER)) {
-                var parsed = this.mapCodec.parse(ops, jo).getOrThrow();
-                this.map.putAll(parsed);
+                //lenient,keeps the good entries
+                this.mapCodec.parse(ops, jo)
+                        .resultOrPartial(e -> Moonlight.LOGGER.error("Couldn't parse data map {}: {}", path, e))
+                        .ifPresent(this.map::putAll);
             }
         }
     }
