@@ -48,6 +48,11 @@ public class HardcodedBlockTypes {
         woodReg.addSimpleFinder("nourishend", "strange").bambooLike(true)
                 .log("strange_stalk_bundle");
 
+        // Nether Descent - REASON: Naming-Convention
+        woodReg.addSimpleFinder("netherdescent", "embur")
+                .logSuffix("_pedu")
+                .childBlockAffix(STRIPPED_LOG, "stripped_", "_pedu");
+
         // Shroomcraft - REASON: Naming-Convention
         woodReg.addSimpleFinder("shroomcraft", "shroomwood")
                 .planksSuffix("_planks")
