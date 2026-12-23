@@ -1,7 +1,9 @@
 package net.mehvahdjukaar.moonlight.api.client.util;
 
+import net.mehvahdjukaar.moonlight.api.integration.SableCompat;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -9,6 +11,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public final class LOD {
@@ -25,12 +28,16 @@ public final class LOD {
     private final Vec3 cameraDirection;
     private final Vec3 objCenter;
     private final double distSq; // computed once
+    @Nullable
+    private Quaternionf subLevelRotation = null;
 
     public static final LOD MAX = new LOD(0.0);
     private static final float DEFAULT_RADIUS = 1.45f;
 
     // ---- New factories ----
     public static LOD at(BlockEntity be) {
+        //contraptions and other fake levels. pos is local there so its useless
+        if (!(be.getLevel() instanceof ClientLevel)) return MAX;
         return LOD.at(be.getBlockPos());
     }
 
@@ -44,9 +51,15 @@ public final class LOD {
     }
 
     public static LOD at(Camera camera, Vec3 objCenter) {
-        return new LOD(camera, objCenter);
+        var pose = SableCompat.projectOutOfSubLevel(objCenter);
+        LOD lod = new LOD(camera, pose.pos());
+        if (pose.onSubLevel()) {
+            lod.subLevelRotation = pose.orientation();
+        }
+        return lod;
     }
 
+    //sable has a mixin on this one keep the signature
     private LOD(Camera camera, Vec3 objCenter) {
         this.cameraPosition = camera.getPosition();
         this.cameraDirection = new Vec3(camera.getLookVector()).normalize();
@@ -149,7 +162,7 @@ public final class LOD {
     }
 
     public boolean isPlaneCulled(Vec3 planeNormal, float offset, float radius, float cosTolerance) {
-        return isPlaneCulled(planeNormal, planeNormal.scale(offset), radius, cosTolerance);
+        return isCulled(planeNormal, planeNormal.scale(offset), radius, cosTolerance);
     }
 
     public boolean isPlaneCulled(Direction facing, float offset) {
@@ -158,7 +171,7 @@ public final class LOD {
 
     public boolean isPlaneCulled(Vec3 planeNormal, @Nullable Vec3 offset, float cosTolerance) {
         //assumes a plane of length 1
-        return isPlaneCulled(planeNormal, offset, DEFAULT_RADIUS, cosTolerance);
+        return isCulled(planeNormal, offset, DEFAULT_RADIUS, cosTolerance);
     }
 
     /**
@@ -168,12 +181,27 @@ public final class LOD {
      * @param discRadius  radius of the plane (for disk-aware culling; 0 = point)
      * @return true if culled (behind camera or backfacing beyond tolerance)
      */
+    //sable wraps this one and crashes on MAX, use the others
+    @Deprecated
     public boolean isPlaneCulled(
             Vec3 planeNormal,
             @Nullable Vec3 offset,
             float discRadius,
             float cosTolerance
     ) {
+        return isCulled(planeNormal, offset, discRadius, cosTolerance);
+    }
+
+    private boolean isCulled(Vec3 planeNormal, @Nullable Vec3 offset, float discRadius, float cosTolerance) {
+        if (this == MAX) return false;
+        if (subLevelRotation != null) {
+            planeNormal = new Vec3(subLevelRotation.transform(planeNormal.toVector3f()));
+
+            if (offset != null) {
+                offset = new Vec3(subLevelRotation.transform(offset.toVector3f()));
+            }
+        }
+
         Vec3 planePoint = (offset == null) ? this.objCenter : this.objCenter.add(offset);
         Vec3 camToPlane = planePoint.subtract(this.cameraPosition);
         double forwardDist = camToPlane.dot(this.cameraDirection);

@@ -1,1 +1,1 @@
-fixed a crash triggered by new versions of MCA
+improved sable compat, minor fixes
