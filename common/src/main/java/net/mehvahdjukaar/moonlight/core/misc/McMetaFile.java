@@ -80,14 +80,14 @@ public record McMetaFile(@NotNull AnimationMetadataSection animation, JsonObject
     }
 
     public JsonObject toJson() {
-        JsonObject obj = moddedStuff.deepCopy();
+        JsonObject mcmetaJO = moddedStuff.deepCopy();
 
-        JsonObject animObj = new JsonObject();
+        JsonObject animationJO = new JsonObject();
 
-        animObj.addProperty("frametime", animation.getDefaultFrameTime());
-        animObj.addProperty("interpolate", animation.isInterpolatedFrames());
-        animObj.addProperty("height", animation.frameHeight);
-        animObj.addProperty("width", animation.frameWidth);
+        animationJO.addProperty("frametime", animation.getDefaultFrameTime());
+        animationJO.addProperty("interpolate", animation.isInterpolatedFrames());
+        animationJO.addProperty("height", animation.frameHeight);
+        animationJO.addProperty("width", animation.frameWidth);
 
         JsonArray frames = new JsonArray();
 
@@ -100,11 +100,13 @@ public record McMetaFile(@NotNull AnimationMetadataSection animation, JsonObject
             } else frames.add(i);
         });
 
-        animObj.add("frames", frames);
+        animationJO.add("frames", frames);
 
-        obj.add("animation", animObj);
+        // REASON: if FrameWidth and FrameHeight are same, then it will be skipped
+        // the width == height will throw an error where texture must have stack frames vertically to be animated texture
+        if (animation.frameWidth != animation.frameHeight) mcmetaJO.add("animation", animationJO);
 
-        return obj;
+        return mcmetaJO;
     }
 
     public McMetaFile cloneWithSize(int frameWidth, int frameHeight) {
