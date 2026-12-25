@@ -1,1 +1,1 @@
-- Corrected WoodType's children for NetherDescent:embur
+- Improved code for generating McMeta files related to rare cases where an error is thrown for animated texture that have 1:1 ratio - [EveryCompat (Wood Good)#1384](https://github.com/MehVahdJukaar/WoodGood/issues/1384)
