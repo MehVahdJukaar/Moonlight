@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -47,8 +48,16 @@ public class DynamicTextureRenderer {
                     });
 
     //clears the texture cache and force all to be re-rendered
+    @ApiStatus.Internal
     public static void clearCache() {
         TEXTURE_CACHE.invalidateAll();
+    }
+
+    /**
+     * Only clears textures whose id has this namespace
+     */
+    public static void clearCache(String namespace) {
+        TEXTURE_CACHE.asMap().keySet().removeIf(id -> id.getNamespace().equals(namespace));
     }
 
     /**
