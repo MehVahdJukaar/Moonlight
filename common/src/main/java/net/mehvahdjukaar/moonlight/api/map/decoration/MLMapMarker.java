@@ -90,7 +90,7 @@ public abstract class MLMapMarker<D extends MLMapDecoration> {
     }
 
     public boolean preventsExtending() {
-        return false;
+        return preventsExtending;
     }
 
     /**

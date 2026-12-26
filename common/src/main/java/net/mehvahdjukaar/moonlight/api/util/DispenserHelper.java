@@ -212,7 +212,7 @@ public class DispenserHelper {
             NonNullList<ItemStack> stacks = ((DispenserBlockEntityAccessor) te).getItems();
             for (int i = 0; i < te.getContainerSize(); ++i) {
                 ItemStack s = stacks.get(i);
-                if (s.isEmpty() || (s.getItem() == filled.getItem() && s.getMaxStackSize() > s.getCount())) {
+                if (s.isEmpty() || (ItemStack.isSameItemSameComponents(s, filled) && s.getMaxStackSize() > s.getCount())) {
                     filled.grow(s.getCount());
                     te.setItem(i, filled);
                     return true;
@@ -236,13 +236,17 @@ public class DispenserHelper {
             BlockEntity te = world.getBlockEntity(blockpos);
             if (te instanceof WorldlyContainer tile) {
                 if (tile.canPlaceItem(0, stack)) {
-                    if (tile.isEmpty()) {
+                    ItemStack present = tile.getItem(0);
+                    if (present.isEmpty()) {
                         tile.setItem(0, stack.split(1));
-                    } else {
-                        tile.getItem(0).grow(1);
-                        stack.shrink(1);
+                        return InteractionResultHolder.success(stack);
                     }
-                    return InteractionResultHolder.success(stack);
+                    if (ItemStack.isSameItemSameComponents(present, stack) && present.getCount() < tile.getMaxStackSize(present)){
+                        present.grow(1);
+                        stack.shrink(1);
+                        tile.setChanged();
+                        return InteractionResultHolder.success(stack);
+                    }
                 }
                 return InteractionResultHolder.fail(stack);
             }

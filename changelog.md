@@ -1,1 +1,1 @@
-improved sable compat, minor fixes
+- minor fixes with fluids and dispenser behavior, preventing supe very rare dupes

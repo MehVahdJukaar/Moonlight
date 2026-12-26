@@ -239,7 +239,7 @@ public abstract class MapDataMixin extends SavedData implements ExpandedMapData 
         //for exploration maps. Decoration assigned to an item instead of a map directly
         MLMapDecorationsComponent customDecoComponent = stack.get(MoonlightRegistry.CUSTOM_MAP_DECORATIONS.get());
         if (customDecoComponent != null) {
-            customDecoComponent.addToMapIfAbsent(this.moonlight$customMapMarkers.keySet(), this);
+            customDecoComponent.addToMapIfAbsent(this.moonlight$customDecorations.keySet(), this);
         }
     }
 
