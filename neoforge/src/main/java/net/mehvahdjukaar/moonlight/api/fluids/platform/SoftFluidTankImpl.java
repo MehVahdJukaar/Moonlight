@@ -86,6 +86,7 @@ public class SoftFluidTankImpl extends SoftFluidTank {
                 this.setFluid(drainable, ra);
                 transfer = true;
             } else if (((SoftFluidStackImpl) fluidStack).isFluidEqual(drainable, ra)) {
+                this.fluidStack.grow(bottles);
                 transfer = true;
             }
             if (transfer) {

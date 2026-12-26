@@ -214,7 +214,7 @@ public class SoftFluidTank {
                 addFluid(fluidStack, false);
 
                 SoundEvent sound = category.getEmptySound();
-                if (sound != null && pos != null) {
+                if (playSound && sound != null && pos != null) {
                     level.playSound(null, pos, sound, SoundSource.BLOCKS, 1, 1);
                 }
             }
@@ -236,12 +236,12 @@ public class SoftFluidTank {
      * @return filled bottle item. null if it failed or if simulated is true and failed
      */
     public InteractionResultHolder<ItemStack> fillItem(ItemStack emptyContainer, Level level, @Nullable BlockPos pos, boolean simulate, boolean playSound) {
-        var pair = this.fluidStack.splitToItem(emptyContainer);
+        var pair = simulate ? this.fluidStack.toItem(emptyContainer) : this.fluidStack.splitToItem(emptyContainer);
 
         if (pair != null) {
             FluidContainerList.Category category = pair.getSecond();
-            SoundEvent sound = category.getEmptySound();
-            if (sound != null && pos != null) {
+            SoundEvent sound = category.getFillSound();
+            if (!simulate && playSound && sound != null && pos != null) {
                 level.playSound(null, pos, sound, SoundSource.BLOCKS, 1, 1);
             }
             return InteractionResultHolder.sidedSuccess(pair.getFirst(), level.isClientSide);
@@ -347,8 +347,9 @@ public class SoftFluidTank {
     @Deprecated(forRemoval = true)
     public boolean transferFluid(SoftFluidTank destination, int amount) {
         if (this.isEmpty()) return false;
-        var removed = this.removeFluid(amount, false);
+        var removed = this.removeFluid(amount, true);
         if (destination.addFluid(removed, true) == removed.getCount()) {
+            this.removeFluid(amount, false);
             destination.addFluid(removed, false);
             return true;
         }
