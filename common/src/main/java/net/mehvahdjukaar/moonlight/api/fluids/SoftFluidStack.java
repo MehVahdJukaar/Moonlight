@@ -194,7 +194,9 @@ public class SoftFluidStack implements DataComponentHolder {
     public static SoftFluidStack load(HolderLookup.Provider lookupProvider, Tag tag) {
         //TODO: add components backwards compat
         assertCanSerialize(lookupProvider);
-        return CODEC.parse(lookupProvider.createSerializationContext(NbtOps.INSTANCE), tag).getOrThrow();
+        return CODEC.parse(lookupProvider.createSerializationContext(NbtOps.INSTANCE), tag)
+                .resultOrPartial(s -> Moonlight.LOGGER.error("Failed to load fluid stack {}: {}", tag, s))
+                .orElseGet(() -> empty(lookupProvider));
     }
 
     public boolean is(HolderRef<SoftFluid> fluid) {

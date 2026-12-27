@@ -120,7 +120,7 @@ public class Utils {
                     ci.setCurrentUser(player.getUUID());
                 }
                 sp.sendOpenGuiPacket(player, hitFace, hitPos);
-                return false;
+                return true;
             }
             case MenuProvider mp -> {
                 if (targetObj instanceof IOneUserInteractable ci) {

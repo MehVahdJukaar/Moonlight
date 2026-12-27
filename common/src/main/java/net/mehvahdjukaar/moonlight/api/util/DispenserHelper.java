@@ -168,8 +168,10 @@ public class DispenserHelper {
                         if (resultStack.getItem() == stack.getItem()) return resultStack;
                         return fillItemInDispenser(source, stack, result.getObject());
                     }
+                    return stack;
                 }
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                Moonlight.LOGGER.error("Dispenser behavior {} failed for item: {}", this.getClass().getName(), item, e);
             }
             return fallback.dispense(source, stack);
 

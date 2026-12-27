@@ -141,7 +141,8 @@ public class MapHelper {
                                                    BlockPos pos, float rotation, @Nullable Component name) {
         //hack only works with these
         if (type.value().getMarkerCodec() == SimpleMapMarker.DIRECT_CODEC) {
-            var marker = new SimpleMapMarker(type, pos, rotation, Optional.ofNullable(name));
+            var marker = new SimpleMapMarker(type, pos, rotation, Optional.ofNullable(name),
+                    Optional.empty(), Optional.of(true), false);
             ((ExpandedMapData) data).ml$addCustomMarker(marker);
             return true;
         }

@@ -15,6 +15,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -59,7 +60,9 @@ public class ForgeHelperImpl {
     }
 
     public static boolean isCurativeItem(ItemStack stack, MobEffectInstance effect) {
-        return stack.getItem() == Items.MILK_BUCKET || stack.getItem() == Items.HONEY_BOTTLE;
+        if (stack.is(Items.MILK_BUCKET)) return true;
+        if (stack.is(Items.HONEY_BOTTLE)) return effect.is(MobEffects.POISON);
+        return false;
     }
 
     public static boolean canHarvestBlock(BlockState state, ServerLevel level, BlockPos pos, ServerPlayer player) {
@@ -101,11 +104,6 @@ public class ForgeHelperImpl {
         level.setBlock(blockpos, Blocks.AIR.defaultBlockState(), 3);
         blockstate.getBlock().wasExploded(level, blockpos, explosion);
     }
-
-    public static boolean areStacksEqual(ItemStack stack, ItemStack other, boolean sameNbt) {
-        return stack.equals(other);
-    }
-
 
     public static boolean isFireSource(BlockState blockState, Level level, BlockPos pos, Direction up) {
         return blockState.is(level.dimensionType().infiniburn());

@@ -34,6 +34,7 @@ public interface ILightable {
 
     boolean isLitUp(BlockState state, BlockGetter level, BlockPos pos);
 
+    @Deprecated(forRemoval = true)
     default void setLitUp(BlockState state, LevelAccessor world, BlockPos pos, boolean lit) {
         setLitUp(state, world, pos, null, lit);
     }
@@ -49,7 +50,7 @@ public interface ILightable {
     default boolean tryLightUp(@Nullable Entity player, BlockState state, BlockPos pos, LevelAccessor world, FireSoundType fireSourceType) {
         if (!isLitUp(state, world, pos)) {
             if (!world.isClientSide()) {
-                this.setLitUp(state, world, pos, true);
+                this.setLitUp(state, world, pos, player, true);
                 playLightUpSound(world, pos, fireSourceType);
             }
             world.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
@@ -67,7 +68,7 @@ public interface ILightable {
         if (this.isLitUp(state, world, pos)) {
             if (!world.isClientSide()) {
                 playExtinguishSound(world, pos);
-                this.setLitUp(state, world, pos, false);
+                this.setLitUp(state, world, pos, player, false);
             } else {
                 spawnSmokeParticles(state, pos, world);
             }
