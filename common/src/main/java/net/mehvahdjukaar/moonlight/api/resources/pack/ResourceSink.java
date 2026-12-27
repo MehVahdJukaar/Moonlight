@@ -12,6 +12,7 @@ import net.mehvahdjukaar.moonlight.api.resources.*;
 import net.mehvahdjukaar.moonlight.api.resources.assets.LangBuilder;
 import net.mehvahdjukaar.moonlight.api.resources.textures.TextureImage;
 import net.mehvahdjukaar.moonlight.api.set.BlockType;
+import net.mehvahdjukaar.moonlight.api.util.Utils;
 import net.mehvahdjukaar.moonlight.core.Moonlight;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -35,6 +36,7 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.function.Consumer;
@@ -47,6 +49,7 @@ public class ResourceSink {
     private final String packId;
     private final Map<ResourceLocation, byte[]> resources = new HashMap<>();
     private final Map<TagKey<?>, SimpleTagBuilder> tags = new HashMap<>();
+    private final Map<String, JsonObject> dataMaps = new HashMap<>();
 
     public ResourceSink(String packNamespace, String packId) {
         this.packNamespace = packNamespace;
@@ -158,6 +161,31 @@ public class ResourceSink {
             a.merge(b);
             return a;
         });
+    }
+
+    public void addOxidizable(Block block, Block nextStage) {
+        this.addDataMapEntry("block/oxidizables", block, "next_oxidation_stage", nextStage);
+    }
+
+    public void addWaxable(Block block, Block waxed) {
+        this.addDataMapEntry("block/waxables", block, "waxed", waxed);
+    }
+
+    public void addWeatheringCopperBlocks(List<? extends Supplier<Block>> blocks) {
+        for (int i = 0; i < 4; i++) {
+            Block block = blocks.get(i).get();
+            if (i < 3) {
+                this.addOxidizable(block, blocks.get(i + 1).get());
+            }
+            this.addWaxable(block, blocks.get(i + 4).get());
+        }
+    }
+
+    public void addDataMapEntry(String dataMap, Block block, String key, Block value) {
+        JsonObject entry = new JsonObject();
+        entry.addProperty(key, Utils.getID(value).toString());
+        this.dataMaps.computeIfAbsent(dataMap, m -> new JsonObject())
+                .add(Utils.getID(block).toString(), entry);
     }
 
     /**
@@ -353,12 +381,17 @@ public class ResourceSink {
     public static void acceptSinks(IEditablePackResources pack, Collection<ResourceSink> sinks) {
 
         Multimap<TagKey<?>, SimpleTagBuilder> tags = HashMultimap.create();
+        Map<String, JsonObject> dataMaps = new HashMap<>();
         for (ResourceSink sink : sinks) {
             for (var r : sink.resources.entrySet()) {
                 pack.addResource(r.getKey(), r.getValue());
             }
             for (var e : sink.tags.entrySet()) {
                 tags.put(e.getKey(), e.getValue());
+            }
+            for (var e : sink.dataMaps.entrySet()) {
+                JsonObject values = dataMaps.computeIfAbsent(e.getKey(), m -> new JsonObject());
+                e.getValue().entrySet().forEach(v -> values.add(v.getKey(), v.getValue()));
             }
         }
         //special stuff for tags since they are weird and merged
@@ -379,6 +412,12 @@ public class ResourceSink {
 
                 dummy.addJson(loc, builder.serializeToJson(), ResType.GENERIC);
             }
+        }
+        for (var e : dataMaps.entrySet()) {
+            JsonObject json = new JsonObject();
+            json.addProperty("moonlight_parse_on_fabric", true);
+            json.add("values", e.getValue());
+            dummy.addJson(ResourceLocation.fromNamespaceAndPath("neoforge", "data_maps/" + e.getKey()), json, ResType.JSON);
         }
         dummy.resources.forEach(pack::addResource);
     }
