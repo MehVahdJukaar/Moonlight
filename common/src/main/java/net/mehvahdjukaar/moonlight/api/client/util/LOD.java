@@ -30,6 +30,7 @@ public final class LOD {
     private final double distSq; // computed once
     @Nullable
     private Quaternionf subLevelRotation = null;
+    private float subLevelScale = 1;
 
     public static final LOD MAX = new LOD(0.0);
     private static final float DEFAULT_RADIUS = 1.45f;
@@ -55,6 +56,7 @@ public final class LOD {
         LOD lod = new LOD(camera, pose.pos());
         if (pose.onSubLevel()) {
             lod.subLevelRotation = pose.orientation();
+            lod.subLevelScale = pose.scale();
         }
         return lod;
     }
@@ -196,9 +198,10 @@ public final class LOD {
         if (this == MAX) return false;
         if (subLevelRotation != null) {
             planeNormal = new Vec3(subLevelRotation.transform(planeNormal.toVector3f()));
+            discRadius *= subLevelScale;
 
             if (offset != null) {
-                offset = new Vec3(subLevelRotation.transform(offset.toVector3f()));
+                offset = new Vec3(subLevelRotation.transform(offset.toVector3f())).scale(subLevelScale);
             }
         }
 

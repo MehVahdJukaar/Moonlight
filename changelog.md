@@ -1,1 +1,2 @@
 - fixed fabric packets sent to the server being handled after vanilla ones sent later
+- fixes #509 (Dedicated server process stays alive up to 60s after stopping)

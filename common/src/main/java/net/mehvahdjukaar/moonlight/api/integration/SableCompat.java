@@ -34,7 +34,7 @@ public class SableCompat {
 
     private static final Pose3dc WORLD = new Pose3d();
 
-    public record WorldPose(Vec3 pos, Quaternionf orientation, boolean onSubLevel) {
+    public record WorldPose(Vec3 pos, Quaternionf orientation, float scale, boolean onSubLevel) {
     }
 
     public static boolean isOnSubLevel(Level level, BlockPos pos) {
@@ -76,10 +76,10 @@ public class SableCompat {
             subLevel = null;
         }
         if (subLevel == null) {
-            return new WorldPose(pos, new Quaternionf(), false);
+            return new WorldPose(pos, new Quaternionf(), 1, false);
         }
         Pose3dc p = subLevel.renderPose();
-        return new WorldPose(p.transformPosition(pos), new Quaternionf(p.orientation()), true);
+        return new WorldPose(p.transformPosition(pos), new Quaternionf(p.orientation()), (float) p.scale().x(), true);
     }
 
 
@@ -87,7 +87,7 @@ public class SableCompat {
                                                  float partialTicks) {
         Pose3dc pose = renderPose(getContaining(be), partialTicks);
         return new WorldPose(pose.transformPosition(pos),
-                new Quaternionf(pose.orientation()).mul(orientation), pose != WORLD);
+                new Quaternionf(pose.orientation()).mul(orientation), (float) pose.scale().x(), pose != WORLD);
     }
 
     public static Vec3 projectOutOfSubLevel(BlockEntity be, Vec3 pos, float partialTicks) {
@@ -137,7 +137,7 @@ public class SableCompat {
 
         public Vec3 directionToEntitySpace(Vec3 direction) {
             if (sameSpace) return direction;
-            return entityPose.transformNormalInverse(blockPose.transformNormal(direction));
+            return entityPose.transformNormalInverse(blockPose.transformNormal(direction)).normalize().scale(direction.length());
         }
     }
 
@@ -212,9 +212,12 @@ public class SableCompat {
         for (Pose3dc pose : getOtherSpaces(level, own, sweptArea, SableCompat::logicalPose)) {
             Vec3 frameStart = pose.transformPositionInverse(worldStart);
             Vec3 frameMovement = pose.transformPositionInverse(worldEnd).subtract(frameStart);
-            AABB frameBox = box.move(frameStart.subtract(start));
+            //sublevels can be resized by pym
+            double scale = frameMovement.length() / length;
+            AABB frameBox = new AABB(box.getMinPosition().subtract(start).scale(scale).add(frameStart),
+                    box.getMaxPosition().subtract(start).scale(scale).add(frameStart));
 
-            BlockHitResult hit = MthUtils.collideWithSweptAABB(frameStart, frameBox, frameMovement, level, maxStep);
+            BlockHitResult hit = MthUtils.collideWithSweptAABB(frameStart, frameBox, frameMovement, level, maxStep * scale);
             if (hit.getType() == HitResult.Type.MISS) continue;
 
             double fraction = hitFraction(frameStart, frameMovement.length(), hit);
