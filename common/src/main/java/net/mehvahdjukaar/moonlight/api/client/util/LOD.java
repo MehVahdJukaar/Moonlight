@@ -27,7 +27,7 @@ public final class LOD {
     private final Vec3 cameraPosition;
     private final Vec3 cameraDirection;
     private final Vec3 objCenter;
-    private final double distSq; // computed once
+    private double distSq; // computed once
     @Nullable
     private Quaternionf subLevelRotation = null;
     private float subLevelScale = 1;
@@ -106,6 +106,12 @@ public final class LOD {
         this.cameraDirection = Vec3.ZERO; // unknown without a Camera; unused by distance checks
         this.objCenter = pos.getCenter();
         this.distSq = isScoping() ? 1 : this.cameraPosition.distanceToSqr(this.objCenter);
+    }
+
+    //for zoomed in views
+    public LOD ignoringDistance() {
+        if (this != MAX) this.distSq = 1;
+        return this;
     }
 
     // ---- distance helpers (use precomputed distSq) ----
