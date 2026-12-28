@@ -32,11 +32,7 @@ public class NetworkHelperImpl {
                 PayloadTypeRegistry.playC2S().register(messageType.type(), messageType.codec());
 
                 ServerPlayNetworking.registerGlobalReceiver(messageType.type(),
-                        (message, context) -> {
-                            context.server().execute(() -> {
-                                message.handle(new ContextWrapper(context));
-                            });
-                        });
+                        (message, context) -> message.handle(new ContextWrapper(context)));
             }
 
 

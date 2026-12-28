@@ -26,7 +26,11 @@ import java.util.function.Consumer;
 
 public abstract class DynamicResourcesProvider implements SimplePackProvider {
 
-    private static final ExecutorService EXECUTOR_SERVICE = Executors.newCachedThreadPool();
+    private static final ExecutorService EXECUTOR_SERVICE = Executors.newCachedThreadPool(r -> {
+        Thread t = new Thread(r, "moonlight-resource-gen");
+        t.setDaemon(true);
+        return t;
+    });
 
     private final ResourceLocation name;
     private final PackLocationInfo locationInfo;

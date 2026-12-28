@@ -29,7 +29,11 @@ import java.util.function.Function;
 @Deprecated(forRemoval = true)
 public abstract class DynResourceGenerator<T extends DynamicResourcePack>  {
 
-    private static final ExecutorService EXECUTOR_SERVICE = Executors.newCachedThreadPool();
+    private static final ExecutorService EXECUTOR_SERVICE = Executors.newCachedThreadPool(r -> {
+        Thread t = new Thread(r, "moonlight-resource-gen");
+        t.setDaemon(true);
+        return t;
+    });
 
     public final T dynamicPack;
     protected final String modId;

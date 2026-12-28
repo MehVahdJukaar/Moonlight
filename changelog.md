@@ -1,1 +1,1 @@
-- minor fixes with fluids and dispenser behavior, preventing supe very rare dupes
+- fixed fabric packets sent to the server being handled after vanilla ones sent later
